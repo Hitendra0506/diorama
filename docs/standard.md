@@ -72,7 +72,7 @@ the story tell them apart. Timeouts and retry counts go stale when copied, so li
   plans/*.yaml        work that is not built yet, in the same words as an area
   changes/*.yaml      what a pull request touched (made by a tool)
   talk/*.yaml         notes to agents, questions from them
-  checked.yaml        which claims a person checked, and what the code looked like then (made by a tool)
+  checked.yaml        which claims were checked, by whom, and what the code looked like then (made by a tool)
   pins.yaml           optional: nudge the automatic layout
 ```
 
@@ -227,7 +227,7 @@ written from, with `as_of: '1a2b3c4d'` in `diorama.yaml` (always in quotes). Fro
 
 | State | Meaning |
 | --- | --- |
-| **Current** | A person checked it, and neither the words nor the code changed since |
+| **Current** | Somebody checked it, and neither the words nor the code changed since |
 | **Needs rechecking** | The code or the words changed since it was checked, or since `as_of` |
 | **Never checked** | Nobody has checked it, and nothing is known to have changed |
 | **Missing** | A link does not open |
@@ -236,7 +236,7 @@ written from, with `as_of: '1a2b3c4d'` in `diorama.yaml` (always in quotes). Fro
 A part depends on its own links, or its parent's when it has none. A rule depends on its test and on the parts that send the
 message it checks. A story depends on the parts it passes through, and a problem it found "may be fixed" once their code changes.
 Blank lines and comment lines are not a change. `diorama stale` lists what to recheck, and `diorama checked <name>` records that you
-read the code and that one claim is right.
+read the code and that one claim is right. An agent signs as itself, not as you.
 
 **Gaps** are worked out too: a state nothing ever moves to, a message no story uses, a part with no code, a rule nothing
 checks. They are questions for a person, not errors.
