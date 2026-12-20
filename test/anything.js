@@ -1,0 +1,5 @@
+async (page) => { // press anything, in any order, and nothing may break
+ const errs = new Set; page.on('pageerror', e => errs.add(e.stack.slice(0, 260))); await page.setViewportSize({ width: 1280, height: 800 }); await page.goto('about:blank'); await page.goto('http://localhost:4747/'); await page.waitForTimeout(1500); await page.click('[data-mode="map"]');
+ const n = await page.evaluate(async () => { let seed = 7, n = 0; const rnd = k => (seed = (seed * 16807) % 2147483647) % k, wait = ms => new Promise(r => setTimeout(r, ms)), skip = '[data-act=note],[data-act=hush],[data-act=ask],[data-talk],[data-answer],[data-idea],[data-to],.send,#ask-btn,[data-act=save],[type=submit]';
+  for (; n < 700; n++) { const b = [...document.querySelectorAll('button,[role=button],summary')].filter(e => e.offsetParent && !e.disabled && !e.matches(skip) && !e.closest('form')); const e = b[rnd(b.length)]; if (e) e.click(); if (n % 9 === 0) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ['Escape', 'ArrowRight', ' ', 'f', '['][rnd(5)], bubbles: true })); await wait(rnd(4) ? 30 : 160); } return n; });
+ return { actions: n, errors: [...errs] }; }

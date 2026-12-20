@@ -1,0 +1,10 @@
+name: Diorama
+version: 1
+code: ../..
+lanes:
+  - {id: who, name: Who}
+  - {id: inputs, name: Comes in}
+  - {id: work, name: Thinks}
+  - {id: kept, name: Files}
+kinds:
+  agent: {is: outside, icon: bot}        # our own kind. An older viewer would draw it as "outside"

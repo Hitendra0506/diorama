@@ -1,0 +1,35 @@
+area: tool
+name: Diorama
+means: Keeps a map of a system true, and shows it.
+icon: map
+lane: work
+things:
+  map: {means: "Everything we know about a system, joined up.", icon: map, shape: "lib/model.js#buildMap"}
+  session:
+    means: One agent at work, as long as it is open.
+    icon: bot
+    states: {start: IDLE, all: [IDLE, WORKING, WAITING], moves: [{to: IDLE, by: hook}, {from: [IDLE, WAITING], to: WORKING, by: hook}, {from: WORKING, to: IDLE, by: hook}, {from: WORKING, to: WAITING, by: hook, when: It needs permission}]}
+    relations: [{verb: works on, to: map, inverse: is worked on by, each: one, inverse_each: many}]
+  note:
+    means: "Something a person says to an agent, pinned to one part."
+    icon: message-circle
+    relations: [{verb: is pinned to, to: map, inverse: carries, each: one, inverse_each: many}]
+parts:
+  hook: {does: Wakes up every time the agent does something, icon: webhook, lane: inputs, code: lib/hook.cjs, sends: {context: claude, upkeep: claude, presence: live-files}}
+  model: {does: Turns the files into one checked map, icon: waypoints, code: lib/model.js, sends: {graph: [hook, commands, server]}}
+  commands: {does: Answers short questions, icon: terminal, code: bin/diorama.cjs}
+  reader: {does: Reads the code to see if the map is true, icon: scan-search, code: [lib/code.cjs, lib/readers/python.py], sends: {findings: [commands, server]}}
+  server: {does: Serves the canvas to this machine only, icon: server, code: lib/server.cjs, sends: {page: canvas}}
+  canvas: {kind: screen, icon: map, does: Where you see it all, code: lib/ui/app.js, sends: {a-note: server}}
+messages:
+  event: {name: Something happened, about: session, kind: signal, show: hook_event_name}
+  context: {name: What to know, about: map, show: text}
+  upkeep: {name: Please fix the map, about: map, kind: job, show: text}
+  presence: {name: Who is where, about: session, kind: file, via: direct, show: state}
+  map-text: {name: Map files, about: map, kind: file, via: direct, show: files}
+  graph: {name: The map, about: map, show: nodes}
+  findings: {about: map, show: wrong}
+  page: {about: map, kind: file, via: direct}
+  a-note: {name: Your note, about: note, show: text}
+rules:
+  never-in-the-way: {must: A failing hook never stops the agent, about: session}

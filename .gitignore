@@ -1,0 +1,7 @@
+node_modules
+.DS_Store
+live/
+dist/
+.playwright-mcp/
+.playwright-mcp-shot.js
+.claude/settings.local.json

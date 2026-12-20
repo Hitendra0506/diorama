@@ -1,0 +1,8 @@
+area: kept
+name: Files
+means: Plain text you can read, diff and review.
+icon: folder
+lane: kept
+parts:
+  map-files: {kind: files, does: The map itself, icon: file-text, code: examples/sample-app/areas, sends: {map-text: model}}
+  live-files: {kind: files, does: Who is working right now, icon: activity, sends: {presence: server}}

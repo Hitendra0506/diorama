@@ -1,0 +1,106 @@
+# Recorded from a real run by: diorama learn
+name: An agent opens a file
+recorded: '2026-12-19'
+steps:
+  - say: Claude Code sends something happened
+    from: claude
+    to: hook
+    send: event
+    data: {hook_event_name: SessionStart}
+  - say: Map files sends map files
+    from: map-files
+    to: model
+    send: map-text
+    data: {files: 7}
+  - say: Model sends the map
+    from: model
+    to: hook
+    send: graph
+    data: {nodes: 13, wires: 13}
+  - say: Hook sends who is where
+    from: hook
+    to: live-files
+    send: presence
+    data: {state: idle, verb: null, now: null}
+    moves: {session: IDLE}
+  - say: Hook sends what to know
+    from: hook
+    to: claude
+    send: context
+    data: {text: 'This project has a living map. node "/Users/you/Developer/diorama/bin/diorama.cjs" show <name> prints one part, thing or message in a few lines; find <word> searches it; impact <name> says what a change touches. Areas: kept (Plain text you can read, diff and review); tool (Keeps a map of a system true, and shows it).'}
+  - say: Claude Code sends something happened
+    from: claude
+    to: hook
+    send: event
+    data: {hook_event_name: UserPromptSubmit}
+  - say: Map files sends map files
+    from: map-files
+    to: model
+    send: map-text
+    data: {files: 7}
+  - say: Model sends the map
+    from: model
+    to: hook
+    send: graph
+    data: {nodes: 13, wires: 13}
+  - say: Hook sends who is where
+    from: hook
+    to: live-files
+    send: presence
+    data: {state: working, verb: reading the request, now: null}
+    moves: {session: WORKING}
+  - say: Claude Code sends something happened
+    from: claude
+    to: hook
+    send: event
+    data: {hook_event_name: PostToolUse, tool_name: Read}
+  - say: Map files sends map files
+    from: map-files
+    to: model
+    send: map-text
+    data: {files: 7}
+  - say: Model sends the map
+    from: model
+    to: hook
+    send: graph
+    data: {nodes: 13, wires: 13}
+  - say: Hook sends who is where
+    from: hook
+    to: live-files
+    send: presence
+    data: {state: working, verb: reading, now: tool/model}
+    moves: {session: WORKING}
+  - say: Hook sends what to know
+    from: hook
+    to: claude
+    send: context
+    data: {text: 'Map: this is Model (Diorama). Turns the files into one checked map. Sends The map to Hook, The map to Commands, The map to Server.'}
+  - say: Claude Code sends something happened
+    from: claude
+    to: hook
+    send: event
+    data: {hook_event_name: Stop}
+  - say: Map files sends map files
+    from: map-files
+    to: model
+    send: map-text
+    data: {files: 7}
+  - say: Model sends the map
+    from: model
+    to: hook
+    send: graph
+    data: {nodes: 13, wires: 13}
+  - say: Hook sends who is where
+    from: hook
+    to: live-files
+    send: presence
+    data: {state: idle, verb: reading, now: tool/model}
+    moves: {session: IDLE}
+  - say: Claude Code sends something happened
+    from: claude
+    to: hook
+    send: event
+    data: {hook_event_name: SessionEnd}
+ends:
+  say: It knew what the file promises before changing it
+  good: true

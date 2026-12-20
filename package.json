@@ -1,0 +1,12 @@
+{
+  "name": "diorama",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A living map of a system: understand it, then see in plain words what each change did to it.",
+  "bin": { "diorama": "bin/diorama.cjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/unit/*.test.cjs",
+    "serve:example": "cd examples/sample-app && node ../../bin/diorama.cjs serve"
+  }
+}

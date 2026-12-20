@@ -1,0 +1,6 @@
+area: world
+means: Who uses the map.
+loose: true
+parts:
+  you: {kind: person, lane: who, does: Looks at the map and leaves notes, uses: [canvas]}
+  claude: {name: Claude Code, kind: agent, lane: who, does: Reads and writes code, sends: {event: hook}}

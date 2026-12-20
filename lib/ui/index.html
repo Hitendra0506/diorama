@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diorama</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5eff'/%3E%3Cpath d='M7 10h18v12H7zM7 10l9 7 9-7' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E"><style>/*STYLE*/</style></head>
+<body>
+<header id="top">
+  <button class="ib" id="side-btn" aria-label="Show or hide the list" title="Show or hide the list  [ "></button>
+  <nav id="crumbs" aria-label="Where you are"></nav>
+  <div id="tools">
+    <button class="ib" id="less" title="Close everything"></button><button class="ib" id="more" title="Open one level"></button><i class="sep"></i>
+    <button class="ib" id="zout" title="Zoom out"></button><button class="ib" id="zin" title="Zoom in"></button><button class="ib" id="fit" title="Fit everything  F"></button>
+    <i class="sep"></i>
+    <div id="mode" class="seg" role="tablist" aria-label="View"><button data-mode="map" role="tab">Map</button><button data-mode="3d" role="tab">3D</button></div><i class="sep"></i><button class="ib" id="theme" title="Light or dark"></button><button class="ib tx" id="ask-btn" title="Ask an agent about what you are looking at  A"></button>
+  </div>
+</header>
+<aside id="side" aria-label="What to look at"><div class="in2"></div><div class="grip" data-grip="side" role="separator" aria-label="Drag to resize"></div></aside>
+<main id="stage" tabindex="0" aria-label="Map">
+  <div id="world"><div id="plates"></div><svg id="lines" width="1" height="1" aria-hidden="true"></svg><div id="nodes"></div><div id="chips"></div><div id="packet" hidden></div><div id="bots"></div></div>
+  
+  <canvas id="space" hidden></canvas><div id="tags" hidden></div>
+  <div id="over"></div><div id="warn" role="alert" hidden></div>
+</main>
+<aside id="insp" aria-label="Details" hidden><div class="in2"></div><div class="grip" data-grip="insp" role="separator" aria-label="Drag to resize"></div></aside>
+<footer id="bar" hidden></footer>
+<dialog id="find" aria-label="Search"></dialog>
+<div id="toast" role="status"></div>
+<script>/*LIBS*/</script><script>/*BOOT*/</script><script>/*APP*/</script>
+</body></html>
