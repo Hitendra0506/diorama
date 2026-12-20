@@ -41,6 +41,8 @@ diorama show billing        a few lines about one area, part, thing, message or 
 diorama find charge         search
 diorama impact redis        what a change or an outage touches
 diorama check               mistakes, dead links, wrong states, broken rules
+diorama stale               claims whose code changed since they were written or checked
+diorama checked retry       you read the code, and this one claim is right
 diorama gaps                what nobody has explained yet
 diorama learn run.jsonl     turn a recording into a story
 diorama change main..HEAD   put a pull request on the map
@@ -56,7 +58,9 @@ diorama hooks install DIR   tell Claude Code to use and keep the map
 | --- | --- |
 | `docs/standard.md` | The format, the data model and the reasons behind both |
 | `docs/plan.md` | What works, what does not yet, what comes next |
+| `lib/ontology.js` | What a map can say: every type, field and relation |
 | `lib/model.js` | Text in, checked graph out |
+| `lib/fresh.cjs` | Which claims still match the code they were written about |
 | `lib/code.cjs`, `lib/readers/` | Compares the map with the code |
 | `lib/hook.cjs` | What Claude Code calls as it works |
 | `lib/review.cjs` | Works out what changed, sorted by part, for agents and pull requests alike |

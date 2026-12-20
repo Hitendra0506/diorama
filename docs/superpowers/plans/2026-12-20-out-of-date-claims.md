@@ -70,7 +70,7 @@ The command line, the hook and the page ask it; none decides for itself.
 - `fresh(P, M) -> { refs(id), state(id), all(), check(id, by), stale(b), asOf }`. Claim ids are node, message and rule ids, and `story/<id>`.
 - `state(id) -> { state: 'current'|'recheck'|'never'|'missing'|'stated', why?, changed?: string[] }`
 - `stale(b)`: for an entry of `M.broken`, true when its story (or, with no story, its part) is `recheck` or `missing`.
-- `checked.yaml`: `billing/retry: {code: …, says: …, on: 2026-12-20, by: …}`, one line each, sorted.
+- `checked.yaml`: `billing/retry: {code: …, says: …, date: 2026-12-20, by: …}`, one line each, sorted.
 - Commands: `stale [area]` lists what to recheck. `checked <name>` records that one claim was read and is right.
 
 - [ ] Tests: unchanged since `as_of` → never; changed → recheck and names the link; after `check` → current; code changes again →

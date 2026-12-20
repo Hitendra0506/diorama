@@ -37,6 +37,7 @@ of types, fields and relations, and a test keeps the table in the docs equal to 
 | `bin/diorama.cjs` | Every command |
 | `lib/model.js` | YAML in, checked graph out. Runs in Node and in the browser |
 | `lib/code.cjs`, `lib/readers/` | Map against code |
+| `lib/fresh.cjs` | Which claims still match their code |
 | `lib/review.cjs` | What changed, by part |
 | `lib/hook.cjs` | What Claude Code calls as it works |
 | `lib/ui/` | The page. Plain scripts sharing one global scope, loaded in the order set in `lib/server.cjs` |

@@ -11,6 +11,7 @@ from pathlib import Path
 ask = json.load(sys.stdin)
 root = Path(ask["root"])
 trees = {}
+walked = {}
 
 
 def tree(rel):
@@ -18,6 +19,13 @@ def tree(rel):
         p = root / rel
         trees[rel] = ast.parse(p.read_text(encoding="utf-8")) if p.is_file() and p.suffix == ".py" else None
     return trees[rel]
+
+
+def walk(node):
+    """Everything inside a piece of code. Several questions are asked of the same piece, so it is walked once."""
+    if id(node) not in walked:
+        walked[id(node)] = list(ast.walk(node))
+    return walked[id(node)]
 
 
 def name_of(node):
@@ -155,8 +163,8 @@ def touches(refs, known):
                     pat = pat.split(".", 1)[1]
                 if pat and not (isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and fnmatch.fnmatchcase(n.name, pat)):
                     continue
-                made = {id(c.func) for c in ast.walk(n) if isinstance(c, ast.Call)}
-                for x in ast.walk(n):
+                made = {id(c.func) for c in walk(n) if isinstance(c, ast.Call)}
+                for x in walk(n):
                     if isinstance(x, (ast.Name, ast.Attribute)):
                         k = name_of(x)
                         if k in known and (isinstance(x, ast.Name) or name_of(x.value) == "models"):
@@ -180,7 +188,7 @@ def sets(folder):
             else:
                 scopes.append((getattr(top, "name", None), top))
         for fn, top in scopes:
-            for n in ast.walk(top):
+            for n in walk(top):
                 pairs = []
                 if isinstance(n, ast.Assign):
                     pairs = [(name_of(x.value), x.attr, n.value) for x in n.targets if isinstance(x, ast.Attribute)]

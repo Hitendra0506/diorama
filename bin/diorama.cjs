@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const { open, ROOT, Y } = require('../lib/io.cjs'), { code, symbols, covers } = require('../lib/code.cjs');
+const { open, ROOT, Y } = require('../lib/io.cjs'), { git } = require('../lib/git.cjs'), { code, symbols, covers } = require('../lib/code.cjs'), { fresh, person } = require('../lib/fresh.cjs');
 const HELP = `Look
   serve [port]               open the map (default 4747)
   build                      write it as one file, dist/index.html
@@ -13,6 +13,8 @@ Keep
   check                      is the map right? exits 1 when it is not
   learn <file> --as <story>  turn a recording into a story
   change <id> <base> <head>  what a set of commits changed, part by part
+  stale [area]               claims whose code changed since they were written or checked
+  checked <name>             you read the code, and this one claim is right
   did <part> "..." --in <id>  say what is different now, for the person who reviews it
   coverage [word]            which endpoints, jobs and pages no part answers for
   start [folder]             begin a map in a project
@@ -35,16 +37,19 @@ const C = code(P.repo), M = P.map(), short = id => id.replace(/^place\//, '').sp
 const errors = m => m.errors.map(e => `${e.file}${e.line ? ':' + e.line : ''}  ${e.msg}`);
 if (M.errors.length && cmd !== 'check' && cmd !== 'serve') stop(errors(M).join('\n'));
 
-function show(M, n) {
+// F knows which claims are older than the code. A problem found before the code changed is not called broken
+function show(M, n, F) {
+  const id = n.type === 'story' ? 'story/' + n.id : n.id, s = F && n.type !== 'area' ? F.state(id) : {}, old = s.state === 'recheck' ? `\n  RECHECK ${s.why} since this was written${s.changed ? ': ' + s.changed.join(' ') : ''}` : ''; return tell(M, n, b => F && F.stale(b) ? 'MAY BE FIXED' : 'BROKEN') + old;
+}
+function tell(M, n, mark) {
   const N = id => short(id), wires = id => [M.wires.filter(w => w.to === id), M.wires.filter(w => w.from === id)], rule = r => `RULE ${M.rules[r].must}`;
   const notes = M.notes.filter(c => c.on === n.id && !c.read).map(c => `  NOTE ${c.text}`);
-  if (n.type === 'part') { const [i, o] = wires(n.id), B = M.broken.filter(b => M.within(b.by, n.id)); return [`${n.id}: ${n.does}${n.runs.length ? ` [runs on ${n.runs.map(N).join(', ')}]` : ''}${n.planned ? ' [planned]' : ''}`, ...(n.why ? ['  why ' + n.why] : []), ...(n.code.length ? ['  code ' + n.code.join(' ')] : []), ...(n.kids.length ? ['  parts ' + n.kids.map(N).join(', ')] : []), ...i.map(w => `  in  ${N(w.message)} < ${N(w.from)}`), ...o.map(w => `  out ${N(w.message)} > ${N(w.to)}${M.messages[w.message].rules.map(r => '  ' + rule(r)).join('')}`), ...Object.values(M.nodes).filter(t => t.states).flatMap(t => t.states.moves.filter(m => m.by.includes(n.id)).map(m => `  moves ${N(t.id)} ${m.from.join('|') || 'new'} > ${m.to}${m.when ? ` (${m.when})` : ''}`)), ...B.map(b => `  BROKEN ${b.say}${b.story ? ` (story ${b.story})` : ''}`), ...notes].join('\n'); }
+  if (n.type === 'part') { const [i, o] = wires(n.id), B = M.broken.filter(b => M.within(b.by, n.id)); return [`${n.id}: ${n.does}${n.runs.length ? ` [runs on ${n.runs.map(N).join(', ')}]` : ''}${n.planned ? ' [planned]' : ''}`, ...(n.why ? ['  why ' + n.why] : []), ...(n.code.length ? ['  code ' + n.code.join(' ')] : []), ...(n.kids.length ? ['  parts ' + n.kids.map(N).join(', ')] : []), ...i.map(w => `  in  ${N(w.message)} < ${N(w.from)}`), ...o.map(w => `  out ${N(w.message)} > ${N(w.to)}${M.messages[w.message].rules.map(r => '  ' + rule(r)).join('')}`), ...Object.values(M.nodes).filter(t => t.states).flatMap(t => t.states.moves.filter(m => m.by.includes(n.id)).map(m => `  moves ${N(t.id)} ${m.from.join('|') || 'new'} > ${m.to}${m.when ? ` (${m.when})` : ''}`)), ...B.map(b => `  ${mark(b)} ${b.say}${b.story ? ` (story ${b.story})` : ''}`), ...notes].join('\n'); }
   if (n.type === 'thing') return [`${n.id}: ${n.means}${n.aka.length ? ` Also called ${n.aka.join(', ')}.` : ''}`, ...(n.shape ? ['  shape ' + n.shape] : []), ...M.relations.filter(r => r.from === n.id).map(r => `  ${r.verb} ${N(r.to)} (${r.each || '?'})`), ...M.relations.filter(r => r.to === n.id && r.inverse).map(r => `  ${r.inverse} ${N(r.from)} (${r.inverseEach || '?'})`), ...(n.states ? [`  states ${n.states.all.join(' ')}`, ...n.states.moves.map(m => `  ${m.from.join('|') || 'new'} > ${m.to} by ${m.by.map(N).join(', ')}${m.when ? ` (${m.when})` : ''}`)] : []), ...Object.values(M.rules).filter(r => r.about === n.id).map(r => '  ' + rule(r.id)), `  carried by ${Object.values(M.messages).filter(m => m.about === n.id).map(m => N(m.id)).join(', ') || 'nothing'}`, ...notes].join('\n');
   if (n.type === 'message') return [`${n.id}: ${n.kind} about ${N(n.about)}${n.shape ? ' ' + n.shape : ''}`, ...M.wires.filter(w => w.message === n.id).map(w => `  ${N(w.from)} > ${N(w.to)}`), ...n.rules.map(r => '  ' + rule(r))].join('\n');
   if (n.type === 'area') { const E = M.edge(n.id), L = (t, x, k) => x.map(e => `  ${t} ${N(e.message)} ${k === 'from' ? '<' : '>'} ${[...new Set(e[k])].map(N).join(', ')}`); return [`${n.id}: ${n.means}`, `  things ${n.things.map(N).join(', ') || 'none'}`, `  parts ${n.parts.map(N).join(', ') || 'none'}`, ...L('takes', E.takes, 'from'), ...L('gives', E.gives, 'to')].join('\n'); }
-  if (n.type === 'rule') return `${n.id}: ${n.must}${n.why ? `\n  why ${n.why}` : ''}\n  about ${N(n.about)}\n  ${n.check || n.test.length ? 'checked' : 'stated, not checked'}${M.broken.filter(b => b.rule === n.id).map(b => `\n  BROKEN ${b.say} ${b.story ? `(story ${b.story})` : `(${b.by})`}`).join('')}`;
+  if (n.type === 'rule') return `${n.id}: ${n.must}${n.why ? `\n  why ${n.why}` : ''}\n  about ${N(n.about)}\n  ${n.check || n.test.length ? 'checked' : 'stated, not checked'}${M.broken.filter(b => b.rule === n.id).map(b => `\n  ${mark(b)} ${b.say} ${b.story ? `(story ${b.story})` : `(${b.by})`}`).join('')}`;
   if (n.type === 'place') return [`${n.key}: ${n.does}`, ...(n.watch ? ['  WATCH ' + n.watch] : []), `  runs ${Object.values(M.nodes).filter(x => x.type === 'part' && x.runs.includes(n.id)).map(x => N(x.id)).join(', ') || 'nothing directly'}`].join('\n');
-  if (n.type === 'area') return [`${n.id}: ${n.means}`, `  things ${n.things.map(N).join(', ') || 'none'}`, `  parts ${n.parts.map(N).join(', ') || 'none'}`].join('\n');
   return [`${n.id}: ${n.name}`, ...n.steps.map(s => `  ${s.n} ${N(s.from)} > ${N(s.to)}  ${N(s.message)}  ${s.say}`), `  ends ${n.ends.say}`].join('\n');
 }
 const get = (x, m = M) => { if (!x) stop('Which one? Give a name.'); const n = m.find(x) || m.stories[x]; if (n) return n; for (const p of Object.keys(M.plans)) { const n = P.map(p).find(x); if (n) return n; } const all = [...Object.keys(m.nodes), ...Object.keys(m.messages), ...Object.keys(m.rules)].filter(k => short(k) === x); stop(all.length > 1 ? `"${x}" could be ${all.join(' or ')}` : `Nothing is called "${x}". Try: diorama find ${x}`); };
@@ -59,12 +64,15 @@ const COMMANDS = {
     const n = t => Object.values(M.nodes).filter(x => x.type === t).length, mv = Object.values(M.nodes).flatMap(t => t.states ? t.states.moves : []).flatMap(m => Object.entries(m.seen || {}).map(([b, s]) => s ? 2 : (m.near || {})[b] ? 1 : 0));
     console.log(`ok: ${n('thing')} things, ${n('part')} parts, ${Object.keys(M.messages).length} messages, ${Object.keys(M.stories).length} stories. Every code link opens.`);
     if (mv.some(Boolean)) console.log(`${mv.filter(x => x === 2).length} of ${mv.length} state changes were found in the code. ${mv.filter(x => x === 1).length} more are named in that part's code, ${mv.filter(x => !x).length} were not found.`);
-    M.broken.forEach(b => console.log(`rule broken: ${b.say} (${b.by}${b.story ? `, story ${b.story}` : ''})`));
+    const F = fresh(P, M), old = Object.values(F.all()).filter(s => s.state === 'recheck' || s.state === 'missing').length; if (F.lost()) console.log(`as_of is ${F.asOf}, which is not a commit here, so changes since the map was written cannot be seen`); if (old) console.log(`${old} claims need rechecking: diorama stale`);
+    M.broken.forEach(b => console.log(`${F.stale(b) ? 'may be fixed, recheck' : 'rule broken'}: ${b.say} (${b.by}${b.story ? `, story ${b.story}` : ''})`));
     const g = M.gaps().length + warn.length; if (g) console.log(`${g} questions for a person: diorama gaps`);
   },
   gaps() { const r = C.compare(M, C.facts(M, P.conf)); for (const t of Object.values(M.nodes)) if (t.states) for (const m of t.states.moves) for (const [b, s] of Object.entries(m.seen || {})) if (!s && !(m.near || {})[b]) console.log(`${t.id}: ${short(b)} moving it to ${m.to} was not found in the code`); console.log([...M.gaps(), ...r.unknown].map(g => `${g.on}: ${g.say}`).join('\n')); },
   coverage() { const R = C.coverage(M, P.conf); if (!R) stop('Say what counts as a way in: add "entries" under "read" in diorama.yaml. See: diorama format'); const word = a[0], kinds = [...new Set(R.map(r => r.kind))]; for (const k of kinds) { const L = R.filter(r => r.kind === k), n = L.filter(r => r.by.length).length; console.log(`${k}: ${n} of ${L.length} on the map`); } const miss = R.filter(r => !r.by.length && (!word || r.file.includes(word))); for (const f of [...new Set(miss.map(r => r.file))]) { const L = miss.filter(r => r.file === f); console.log(L[0].name ? `${f}: ${L.map(r => r.name).join(' ')}` : f); } },
-  show() { console.log(show(M, get(a[0]))); },
+  show() { console.log(show(M, get(a[0]), fresh(P, M))); },
+  stale() { const all = Object.entries(fresh(P, M).all()).filter(([id]) => !a[0] || id.startsWith(a[0] + '/')), old = all.filter(([, s]) => s.state === 'recheck' || s.state === 'missing'), n = k => all.filter(([, s]) => s.state === k).length; old.sort(([x], [y]) => x < y ? -1 : 1).forEach(([id, s]) => console.log(`${id}: ${s.why}${s.changed ? ` (${s.changed.join(' ')})` : ''}`)); console.log(`${old.length} to recheck, ${n('current')} checked and current, ${n('never')} never checked, ${n('stated')} with no code behind them`); },
+  checked() { if (a.length !== 1) stop(a.length ? 'One at a time: read the code behind each claim before you say it is right' : 'checked <name>'); const n = get(a[0]); if (n.type === 'area') stop('Check its parts, things and rules one at a time'); try { fresh(P, M).check(n.type === 'story' ? 'story/' + n.id : n.id, opt.by || person(P.repo)); } catch (e) { stop(e.message); } console.log(`checked: ${n.name || n.must}`); },
   find() { const q = a.join(' ').toLowerCase(); if (!q) stop('Find what?'); const hit = n => [short(n.id), n.name, n.does, n.means, n.must, ...(n.aka || []), ...(n.also || [])].some(x => x && x.toLowerCase().includes(q)); const L = [M.areas, M.nodes, M.messages, M.rules, M.stories].flatMap(Object.values).filter(hit); console.log(L.map(n => `${n.type} ${n.key || n.id}: ${n.means || n.does || n.must || n.name}`).join('\n') || 'Nothing matches.'); },
   impact() { const n = get(a[0]), L = M.affected(n.id); console.log(L.length ? L.map(x => `${x}: ${M.nodes[x].does}`).join('\n') : 'Nothing else on the map.'); },
   learn() {
@@ -106,7 +114,7 @@ COMMANDS[cmd] ? COMMANDS[cmd]() : stop(`No command called "${cmd}".\n\n${HELP}`)
 
 function start(dir) {
   const D = path.join(dir, '.diorama'); if (fs.existsSync(D)) stop(`${D} is already there.`); const put = (f, t) => { const p = path.join(D, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); };
-  put('diorama.yaml', `name: ${JSON.stringify(path.basename(dir))}\nversion: 1\nlanes: [people, inputs, work, outputs]\n`); put('places.yaml', '# What runs where.\n{}\n'); put('talk/notes.yaml', '[]\n'); put('.gitignore', 'live/\ndist/\ntalk/\nrecordings/\n');
+  const at = git(dir, 'rev-parse', 'HEAD').trim().slice(0, 12); put('diorama.yaml', `name: ${JSON.stringify(path.basename(dir))}\nversion: 1\n${at ? `as_of: '${at}'   # the commit this map describes\n` : ''}lanes: [people, inputs, work, outputs]\n`); put('places.yaml', '# What runs where.\n{}\n'); put('talk/notes.yaml', '[]\n'); put('.gitignore', 'live/\ndist/\ntalk/\nrecordings/\n');
   put('areas/main.yaml', 'area: main\nname: Main\nmeans: "What this part of the system is for, in one sentence."\nlane: work\nthings: {}\nparts: {}\nmessages: {}\nrules: {}\n');
   console.log(`Began a map in ${D}\n\nNow ask your agent:\n  Run "node ${path.join(ROOT, 'bin/diorama.cjs')} format" and read it. Then map this project: areas, things, parts, messages and rules,\n  and the three stories that matter most. Link everything to code. Mark what you are unsure of with draft: true.\n  Run "diorama check" until it passes, then show me "diorama gaps".`);
 }
