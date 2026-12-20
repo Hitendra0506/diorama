@@ -27,8 +27,8 @@ Plain words, short, answer first. One recommendation, not a menu. Say "not verif
 
 ## The ontology
 
-Area, Thing, Part, Message, Rule, Story, Place. `docs/standard.md` defines them; the field list is `KEYS` in `lib/model.js`.
-Change both together, add a test, and only ever add fields within version 1. Projects extend it with `kinds` and `x-` fields.
+Area, Thing, Part, Message, Rule, Story, Place. `docs/standard.md` defines them; `lib/ontology.js` is the one list
+of types, fields and relations, and a test keeps the table in the docs equal to it. Only ever add fields within version 1. Projects extend it with `kinds` and `x-` fields.
 
 ## Where things are
 

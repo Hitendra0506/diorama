@@ -147,15 +147,18 @@ A rule with neither can name its tests with `test:`. A rule with nothing is show
 
 | On | Fields |
 | --- | --- |
-| area | `name means icon lane`, `loose: true` (draw its parts without a box), `things parts messages rules` |
-| thing | `name means why icon shape fields relations states`, `aka` (other words for it), `not_same_as` |
+| area | `area name means icon lane things parts messages rules`, `loose` (`true` draws its parts without a box) |
+| thing | `name means why icon shape fields relations states not_same_as`, `aka` (other words for it) |
+| relation | `verb to inverse each inverse_each` |
 | states | `field start all moves`, `final` (nothing follows these) |
 | move | `from to by why`, `when` (what has to be true) |
 | part | `name does why kind icon code runs_on sends parts lane`, `uses` (a person uses this screen) |
 | message | `name why about kind show shape fields`, `via` (what carries it: `queue`, `store`, or any word a place `carries`) |
 | rule | `must why about check broken test` |
-| place | `name does why kind icon code parts`, `carries` (queue, store, email…), `starts` (parts it wakes up), `watch` (a risk worth knowing) |
+| place | `name does why kind icon code parts lane`, `carries` (queue, store, email…), `starts` (parts it wakes up), `watch` (a risk worth knowing) |
 | story | `name icon order given start steps ends what_if note recorded`, `also` (words to find it by) |
+| step | `id say from to send data moves now` |
+| plan | `name icon areas story demo` |
 
 Anything may also have `draft: true`.
 
