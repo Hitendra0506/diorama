@@ -15,5 +15,6 @@ async (page) => { // what the page says when the code changed after the map was 
   inspect('billing/charge'); await wait(200); say('a rule says it needs rechecking', /Never charge more than is owed.{0,120}Needs rechecking/.test(text('#insp')));
   S.story = 'much'; S.step = 0; inspectMessage('billing/saved-charge', M.stories.much.steps[0]); S.story = null; S.step = -1; await wait(200); say('the message does not say broken either', /Needs rechecking/.test(text('#insp')) && !/Broken here/.test(text('#insp')));
   const b = document.querySelector('[data-act="stale"]'); say('the side bar counts them', b && /3 to recheck/.test(b.innerText)); if (b) b.click(); await wait(200); say('and lists them', /Retry/.test(text('#insp')) && /Too much/.test(text('#insp')) && /Never charge more/.test(text('#insp')));
+  F.fresh = { 'billing/retry': { state: 'never' } }; F.lost = 'abc1234'; side(); inspect('billing/retry'); await wait(200); say('a claim nobody checked says so', /Never checked/.test(text('#insp'))); say('the side bar counts those too', /1 never checked/.test(text('#side .foot'))); document.querySelector('[data-act="stale"]').click(); await wait(200); say('a commit that is not here is said', /abc1234/.test(text('#insp')));
   return out; });
  return { failed: Object.keys(r).filter(k => !r[k]), passed: Object.values(r).filter(Boolean).length, errs }; }

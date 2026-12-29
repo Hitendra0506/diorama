@@ -41,6 +41,7 @@ Part     0 ── n  Part            (parts inside parts, any depth)
 Part     n ── n  Place           (runs_on)
 Connection    =  Part + Message + Part    (written as `sends`)
 Message  n ── 1  Thing           (about)
+Thing    0 ── n  Thing           (smaller things it is made of, any depth)
 Thing    n ── n  Thing           (a relation, named in both directions)
 Move     n ── 1  Thing           Move n ── n Part (by)
 Rule     n ── 1  Thing
@@ -50,15 +51,14 @@ Story    1 ── n  Step            Step n ── 1 Connection, 0 ── n Move
 **Worked out, never written:** how sure we are, which rules break, what a change touches, what nobody has explained yet,
 and every interface.
 
-**Interfaces.** An area's interface is the set of messages that cross its edge, with their shapes. `diorama show billing`
+**Interfaces.** The interface of an area, or of any part, is the set of messages that cross its edge, with their shapes. `diorama show billing`
 lists what it takes in and gives out. A message that crosses an edge with no linked fields is reported as a question.
 
 **A change** is the difference between two moments, sorted by part. An agent's session and a pull request are the same thing
 here: what is different now, which rules guard it, and what it could affect. Only the sentence saying what is different
 is written (`now`, or `diorama did`). Lines, functions, fields and messages are read from the code.
 
-**What we left out, and why.** A *seam* is a place where you can change behaviour without editing that place. It is a fact
-about code and tests, and the code already says it. *Command*, *event* and *read model* are all messages; the direction and
+**What we left out, and why.** *Command*, *event* and *read model* are all messages; the direction and
 the story tell them apart. Timeouts and retry counts go stale when copied, so link to them. Owners belong in CODEOWNERS.
 
 ## Files
@@ -130,6 +130,15 @@ rules:
     broken: Charges {total} when only {limit} is owed
 ```
 
+**Breaking it down.** Do not draw one big diagram of every table. Start from the words people use, and ask of each: what is it, what is
+it made of, what does it store, who changes it, and when? Put a smaller thing inside a bigger one with `things` when it has no life of its
+own, as an invoice line has none without its invoice. Use a relation when each can exist alone. A table is evidence for a thing, linked with
+`shape`, and not a thing by itself: a join table is usually a relation.
+
+**Three depths.** *Places* are the high-level design: what runs where, and what carries messages between them. *Parts* are the modules, as deep as
+you like, and their interfaces are worked out. A *seam* is where a part can be swapped without editing it, such as a fake card reader in
+tests. Write `seam` only when somebody chose it on purpose, and say what else fits there.
+
 **Relations** are written once, on one side, with a name for each direction. The tool works out the other side.
 `each` is how many of the far thing one of these has; `inverse_each` is the reverse.
 
@@ -149,11 +158,11 @@ A rule with neither can name its tests with `test:`. A rule with nothing is show
 | On | Fields |
 | --- | --- |
 | area | `area name means icon lane things parts messages rules`, `loose` (`true` draws its parts without a box) |
-| thing | `name means why icon shape fields relations states not_same_as`, `aka` (other words for it) |
+| thing | `name means why icon shape fields relations states not_same_as`, `aka` (other words for it), `things` (smaller things it is made of) |
 | relation | `verb to inverse each inverse_each` |
 | states | `field start all moves`, `final` (nothing follows these) |
 | move | `from to by why`, `when` (what has to be true) |
-| part | `name does why kind icon code runs_on sends parts lane`, `uses` (a person uses this screen) |
+| part | `name does why kind icon code runs_on sends parts lane`, `uses` (a person uses this screen), `seam` (where it can be swapped without editing it, and for what) |
 | message | `name why about kind show shape fields`, `via` (what carries it: `queue`, `store`, or any word a place `carries`) |
 | rule | `must why about check broken test` |
 | place | `name does why kind icon code parts lane`, `carries` (queue, store, email…), `starts` (parts it wakes up), `watch` (a risk worth knowing) |
@@ -223,7 +232,7 @@ Worked out each time, never typed in:
 | **Wrong** | The code says otherwise |
 
 **Is it still true?** Evidence goes out of date, so each claim also knows whether its code changed. Say which commit the map was
-written from, with `as_of: '1a2b3c4d'` in `diorama.yaml` (always in quotes). From then on:
+written from, with `as_of: '1a2b3c4d'` in `diorama.yaml` (a commit, always in quotes). From then on:
 
 | State | Meaning |
 | --- | --- |
@@ -233,9 +242,9 @@ written from, with `as_of: '1a2b3c4d'` in `diorama.yaml` (always in quotes). Fro
 | **Missing** | A link does not open |
 | **Only stated** | There is no code behind it |
 
-A part depends on its own links, or its parent's when it has none. A rule depends on its test and on the parts that send the
+A part depends on its own links, or its parent's when it has none, or those of the parts inside it. A link to a folder means everything in it. A rule depends on its test and on the parts that send the
 message it checks. A story depends on the parts it passes through, and a problem it found "may be fixed" once their code changes.
-Blank lines and comment lines are not a change. `diorama stale` lists what to recheck, and `diorama checked <name>` records that you
+Blank lines and comment lines are not a change in Python and plain JavaScript; elsewhere every line counts. `diorama stale` lists what to recheck, and `diorama checked <name>` records that you
 read the code and that one claim is right. An agent signs as itself, not as you.
 
 **Gaps** are worked out too: a state nothing ever moves to, a message no story uses, a part with no code, a rule nothing

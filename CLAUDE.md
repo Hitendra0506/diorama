@@ -38,6 +38,7 @@ of types, fields and relations, and a test keeps the table in the docs equal to 
 | `lib/model.js` | YAML in, checked graph out. Runs in Node and in the browser |
 | `lib/code.cjs`, `lib/readers/` | Map against code |
 | `lib/fresh.cjs` | Which claims still match their code |
+| `lib/work.js` | What an agent is doing on each step, read from what it does. Runs in Node and in the browser |
 | `lib/review.cjs` | What changed, by part |
 | `lib/hook.cjs` | What Claude Code calls as it works |
 | `lib/ui/` | The page. Plain scripts sharing one global scope, loaded in the order set in `lib/server.cjs` |
@@ -46,6 +47,9 @@ of types, fields and relations, and a test keeps the table in the docs equal to 
 ## Testing
 
 - `npm test` runs the unit tests in under a second. A hook runs them after each edit to `lib/` or `bin/`.
+- `examples/diorama-itself` is Diorama's map of itself, and this repo's hooks can report to it. Keep it true as you build:
+  `cd examples/diorama-itself && node ../../bin/diorama.cjs serve 4749`, then open the Work page.
+- Build first. Run the browser tests once, when a piece of work is finished, not after each edit.
 - Interface changes need the browser tests too: the `ui-check` skill.
 - Changes to code reading or review need a real app: the `try-on-app` skill. Never test against a checkout without
   saying which commit it is at. The sample app's local folder is often behind GitHub.

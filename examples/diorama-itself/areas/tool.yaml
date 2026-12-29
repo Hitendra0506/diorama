@@ -9,6 +9,12 @@ things:
     means: One agent at work, as long as it is open.
     icon: bot
     states: {start: IDLE, all: [IDLE, WORKING, WAITING], moves: [{to: IDLE, by: hook}, {from: [IDLE, WAITING], to: WORKING, by: hook}, {from: WORKING, to: IDLE, by: hook}, {from: WORKING, to: WAITING, by: hook, when: It needs permission}]}
+    things:
+      step:
+        means: One piece of the work the agent listed.
+        icon: list-todo
+        shape: lib/work.js#workOf
+        states: {start: TO_DO, all: [TO_DO, PLANNING, BUILDING, TESTING, REVIEWING, FINISHED], moves: [{to: TO_DO, by: hook}, {from: TO_DO, to: PLANNING, by: hook}, {from: [TO_DO, PLANNING, TESTING, REVIEWING], to: BUILDING, by: hook, when: It changes a file}, {from: [PLANNING, BUILDING, REVIEWING], to: TESTING, by: hook, when: It runs tests}, {from: [BUILDING, TESTING], to: REVIEWING, by: hook, when: It goes back over its own changes}, {from: [PLANNING, BUILDING, TESTING, REVIEWING], to: FINISHED, by: hook, when: The agent says so}]}
     relations: [{verb: works on, to: map, inverse: is worked on by, each: one, inverse_each: many}]
   note:
     means: "Something a person says to an agent, pinned to one part."
@@ -19,8 +25,12 @@ parts:
   model: {does: Turns the files into one checked map, icon: waypoints, code: lib/model.js, sends: {graph: [hook, commands, server]}}
   commands: {does: Answers short questions, icon: terminal, code: bin/diorama.cjs}
   reader: {does: Reads the code to see if the map is true, icon: scan-search, code: [lib/code.cjs, lib/readers/python.py], sends: {findings: [commands, server]}}
-  server: {does: Serves the canvas to this machine only, icon: server, code: lib/server.cjs, sends: {page: canvas}}
-  canvas: {kind: screen, icon: map, does: Where you see it all, code: lib/ui/app.js, sends: {a-note: server}}
+  progress: {does: "Works out what the agent is doing on each step, from its edits and test runs", icon: list-checks, code: lib/work.js, sends: {progress-of-work: [board, hook]}}
+  freshness: {does: Tells which claims still match the code they were checked against, icon: history, code: lib/fresh.cjs, sends: {findings: [commands, server]}}
+  review: {does: "Says what a change did, part by part", icon: git-pull-request, code: lib/review.cjs, sends: {findings: [commands, server]}}
+  board: {kind: screen, icon: kanban, does: "Shows the work, and the things the system keeps", code: lib/ui/board.js}
+  server: {does: Serves the canvas to this machine only, icon: server, code: lib/server.cjs, sends: {page: [canvas, board]}}
+  canvas: {kind: screen, icon: map, does: Where you see it all, code: [lib/ui/app.js, lib/ui/layout.js, lib/ui/engine.js, lib/ui/space.js, lib/ui/chat.js, lib/ui/style.css, lib/ui/index.html], sends: {a-note: server}}
 messages:
   event: {name: Something happened, about: session, kind: signal, show: hook_event_name}
   context: {name: What to know, about: map, show: text}
@@ -29,6 +39,7 @@ messages:
   map-text: {name: Map files, about: map, kind: file, via: direct, show: files}
   graph: {name: The map, about: map, show: nodes}
   findings: {about: map, show: wrong}
+  progress-of-work: {name: How far it is, about: step, via: direct, show: pct}
   page: {about: map, kind: file, via: direct}
   a-note: {name: Your note, about: note, show: text}
 rules:
