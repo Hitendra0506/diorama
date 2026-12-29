@@ -15,7 +15,7 @@
 - Ask: a question about whatever is selected goes to a read-only Claude Code session in your project.
 - Step inside any area or part, on the flat map and in 3D.
 - 3D is a small world: drag to turn, scroll to move in and out, right-drag to move across. A block has a floor for each part inside it
-  and is wider the more is connected to it. Platforms are containers. Messages move on the flat map too.
+  and is wider the more is connected to it. Platforms are containers. Messages move in stories, and when you point at a box. They show what it sends, not live traffic.
 - A reader for Python that finds real state changes and compares them with the map.
 
 ## Does not work yet
