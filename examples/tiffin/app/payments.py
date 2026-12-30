@@ -2,8 +2,12 @@
 from .models import Order, Payment
 
 
+def left_to_pay(order: Order) -> int:
+    return max(0, order.total_cents - order.voucher_cents)
+
+
 def charge(db, cards, order: Order) -> Payment:
-    payment = Payment(id=db.next_id(), order_id=order.id, amount_cents=order.total_cents, card_reference="")
+    payment = Payment(id=db.next_id(), order_id=order.id, amount_cents=left_to_pay(order), card_reference="")
     payment.status = "STARTED"
     db.save(payment)
     payment.card_reference = cards.charge(payment.amount_cents)
