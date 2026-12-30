@@ -1,0 +1,8 @@
+area: people
+means: Who uses Tiffin.
+loose: true
+lane: people
+parts:
+  customer: {kind: person, does: Orders dinner, uses: [order-screen, follow-screen]}
+  cook: {kind: person, does: Cooks it, uses: [kitchen-screen]}
+  courier: {kind: person, does: Brings it, uses: [courier-screen]}

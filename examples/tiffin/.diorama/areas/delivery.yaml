@@ -1,0 +1,40 @@
+area: delivery
+name: Delivery
+means: Finds a courier, and follows them to the door.
+icon: bike
+lane: support
+things:
+  trip:
+    means: One courier carrying one order. A new courier means a new trip
+    icon: route
+    shape: examples/tiffin/app/models.py#Trip
+    states:
+      field: status
+      start: OFFERED
+      all: [OFFERED, ACCEPTED, PICKED_UP, DONE, DROPPED]
+      final: [DONE, DROPPED]
+      moves:
+        - {to: OFFERED, by: offer}
+        - {from: OFFERED, to: ACCEPTED, by: trips}
+        - {from: OFFERED, to: DROPPED, by: [trips, silent-offers], when: they say no or stay silent}
+        - {from: ACCEPTED, to: PICKED_UP, by: trips}
+        - {from: PICKED_UP, to: DONE, by: trips}
+parts:
+  find-courier:
+    does: Picks who should bring it
+    icon: radar
+    runs_on: worker
+    sends: {trip-offer: texts}
+    parts:
+      rank: {name: Who is nearest, kind: block, icon: list-ordered, does: Sorts couriers by riding time, code: "examples/tiffin/app/delivery.py#rank_couriers", seam: Takes any map service, sends: {ranked: offer}}
+      offer: {name: Offer the trip, kind: block, icon: hand-helping, does: Asks the first one, code: "examples/tiffin/app/delivery.py#offer_trip"}
+  trips: {does: Follows a trip to the door, icon: route, runs_on: api, code: ["examples/tiffin/app/delivery.py#answer_trip", "examples/tiffin/app/delivery.py#picked_up", "examples/tiffin/app/delivery.py#handed_over"], sends: {trip-progress: order-book, need-courier: find-courier}}
+  silent-offers: {does: Moves on when nobody answers, kind: job, icon: alarm-clock, runs_on: worker, code: "examples/tiffin/app/delivery.py#drop_silent_offers", sends: {need-courier: find-courier}}
+messages:
+  ride-time: {about: trip}
+  ranked: {name: Nearest first, about: trip, via: direct}
+  trip-offer: {about: trip, kind: signal, shape: examples/tiffin/app/models.py#Trip}
+  trip-answer: {name: Yes or no to a trip, about: trip, kind: click, shape: examples/tiffin/app/models.py#Trip}
+  trip-step: {name: Picked up or handed over, about: trip, kind: click, shape: examples/tiffin/app/models.py#Trip}
+  trip-progress: {about: trip, kind: job, shape: examples/tiffin/app/models.py#Trip}
+  need-courier: {name: Find someone else, about: trip, kind: job, shape: examples/tiffin/app/models.py#Trip}

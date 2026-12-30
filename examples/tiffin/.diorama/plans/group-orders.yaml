@@ -1,0 +1,12 @@
+name: Group orders
+icon: users
+areas:
+  ordering:
+    things:
+      group: {means: "Friends who order together and pay apart", icon: users}
+    parts:
+      group-basket: {does: Lets friends add dishes to one basket, icon: users, runs_on: api, sends: {shared-basket: checkout}}
+      split-bill: {does: Works out what each friend pays, icon: split, runs_on: api, sends: {shares: charge}}
+    messages:
+      shared-basket: {about: group}
+      shares: {about: group, kind: money}

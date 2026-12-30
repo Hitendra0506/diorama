@@ -1,0 +1,8 @@
+name: No courier answers
+icon: alarm-clock
+order: 3
+what_if: {of: dinner, same_until: offer}
+steps:
+  - {say: "A minute passes, so the offer is dropped", from: silent-offers, to: find-courier, send: need-courier, data: {order_id: 81}, moves: {trip: DROPPED}}
+  - {say: The next courier gets an offer, from: find-courier, to: texts, send: trip-offer, data: {minutes_away: 9}}
+ends: {say: Dinner is late but still coming, good: true}

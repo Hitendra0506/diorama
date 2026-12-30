@@ -1,0 +1,32 @@
+area: kitchen
+name: Kitchen
+means: What to cook next, and when it is ready.
+icon: cooking-pot
+lane: work
+things:
+  ticket:
+    means: One order, as the cook sees it
+    why: A cook needs dishes and minutes. They never need the price or the address
+    icon: clipboard-list
+    shape: examples/tiffin/app/models.py#Ticket
+    states:
+      field: status
+      start: WAITING
+      all: [WAITING, COOKING, READY]
+      final: [READY]
+      moves:
+        - {to: WAITING, by: tickets}
+        - {from: WAITING, to: COOKING, by: tickets}
+        - {from: COOKING, to: READY, by: tickets}
+parts:
+  tickets:
+    does: Lines up the orders for the cook
+    icon: clipboard-list
+    runs_on: worker
+    code: ["examples/tiffin/app/kitchen.py#open_ticket", "examples/tiffin/app/kitchen.py#start_cooking", "examples/tiffin/app/kitchen.py#food_ready"]
+    sends: {food-ready: [find-courier, order-book], next-dish: kitchen-screen}
+  guess-time: {name: Guess the minutes, does: Says how long it will take, icon: timer, runs_on: worker, code: "examples/tiffin/app/kitchen.py#guess_minutes", seam: The sum can be swapped for a trained model}
+messages:
+  cooking-step: {name: Started or done, about: ticket, kind: click, shape: examples/tiffin/app/models.py#Ticket}
+  next-dish: {about: ticket, shape: examples/tiffin/app/models.py#Ticket}
+  food-ready: {about: ticket, kind: job, shape: examples/tiffin/app/models.py#Ticket}

@@ -1,0 +1,55 @@
+area: ordering
+name: Ordering
+means: Turns a basket into an order, and knows how far it is.
+icon: shopping-basket
+lane: work
+things:
+  order:
+    means: One dinner, from the tap on "Pay" to the door
+    why: Everybody asks about the order, so it has one home and one status
+    icon: receipt-text
+    aka: [purchase]
+    shape: examples/tiffin/app/models.py#Order
+    things:
+      order-line: {means: "One dish, and how many", icon: list, shape: examples/tiffin/app/models.py#OrderLine}
+      voucher: {means: Money off this one order, icon: ticket-percent}
+      address: {name: Delivery address, means: Copied when the order is placed, why: Moving house must not change an old order, icon: map-pin}
+    relations:
+      - {verb: is paid by, to: payment, inverse: pays for, each: one, inverse_each: one}
+      - {verb: is cooked as, to: ticket, inverse: is for, each: one, inverse_each: one}
+      - {verb: is carried by, to: trip, inverse: carries, each: many, inverse_each: one}
+      - {verb: comes from, to: restaurant, inverse: cooks, each: one, inverse_each: many}
+    states:
+      field: status
+      start: PLACED
+      all: [PLACED, PAID, READY, ON_THE_WAY, DELIVERED, CANCELLED]
+      final: [DELIVERED, CANCELLED]
+      moves:
+        - {to: PLACED, by: checkout}
+        - {from: PLACED, to: PAID, by: order-book, when: the card was accepted}
+        - {from: PLACED, to: CANCELLED, by: order-book, when: the card was declined}
+        - {from: PAID, to: READY, by: order-book, when: the kitchen says so}
+        - {from: READY, to: ON_THE_WAY, by: order-book, when: a courier has it}
+        - {from: ON_THE_WAY, to: DELIVERED, by: order-book, when: it was handed over}
+parts:
+  checkout:
+    does: Prices the basket and places the order
+    icon: shopping-cart
+    runs_on: api
+    code: "examples/tiffin/app/ordering.py#place_order"
+    sends: {to-pay: charge}
+    parts:
+      price-basket: {name: Price the basket, kind: block, icon: calculator, does: Adds up the dishes, code: "examples/tiffin/app/ordering.py#price_basket"}
+      use-voucher: {name: Use a voucher, kind: block, icon: ticket-percent, does: Notes the money off, code: "examples/tiffin/app/ordering.py#use_voucher"}
+  order-book:
+    does: Knows how far every order is
+    icon: book-open-check
+    runs_on: worker
+    code: ["examples/tiffin/app/ordering.py#on_payment", "examples/tiffin/app/ordering.py#on_progress"]
+    sends: {cook-order: tickets, order-news: tell, order-status: follow-screen}
+messages:
+  basket: {about: order, kind: click, shape: examples/tiffin/app/models.py#OrderLine}
+  to-pay: {name: Amount to pay, about: order, kind: money, show: amount_cents, shape: examples/tiffin/app/models.py#Order}
+  cook-order: {name: Cook this, about: order, kind: job, shape: examples/tiffin/app/models.py#Order}
+  order-news: {about: order, kind: job, shape: examples/tiffin/app/models.py#Order}
+  order-status: {name: How far it is, about: order, shape: examples/tiffin/app/models.py#Order}

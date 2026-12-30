@@ -1,0 +1,20 @@
+area: menu
+name: Menu
+means: Which restaurants are open, and what they cook.
+icon: chef-hat
+lane: work
+things:
+  restaurant:
+    means: A kitchen that sells through Tiffin
+    icon: store
+    shape: examples/tiffin/app/models.py#Restaurant
+    things:
+      dish: {means: "Something on the menu, with a price and a photo", icon: soup}
+      opening-hours: {means: When it takes orders, icon: clock}
+parts:
+  find-food: {does: Shows open restaurants near you, icon: search, runs_on: api, code: "examples/tiffin/app/menu.py#open_now", sends: {open-kitchens: order-screen}}
+  restaurants: {does: "Keeps menus, prices and opening hours", icon: store, runs_on: api, code: "examples/tiffin/app/menu.py#mark_busy"}
+messages:
+  search: {about: restaurant, kind: click}
+  open-kitchens: {about: restaurant, shape: examples/tiffin/app/models.py#Restaurant}
+  busy-switch: {name: Too busy, about: restaurant, kind: click, why: A cook can slow orders down without closing}

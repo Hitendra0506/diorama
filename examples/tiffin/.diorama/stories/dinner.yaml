@@ -1,0 +1,19 @@
+name: Dinner is ordered and delivered
+icon: utensils
+order: 1
+given: {owed_cents: 2400}
+start: {Order: Not placed, Money: Not taken, Food: "-"}
+steps:
+  - {id: pay, say: The customer pays for a basket of dishes, from: order-screen, to: checkout, send: basket, data: {dishes: 3, total_cents: 2400}, moves: {order: PLACED}, now: {Order: Placed}}
+  - {id: ask, say: Checkout asks for the money, from: checkout, to: charge, send: to-pay, data: {amount_cents: 2400}, moves: {payment: STARTED}}
+  - {id: card, say: The card company is asked to take it, from: charge, to: card-company, send: card-charge, data: {amount_cents: 2400}}
+  - {id: answer, say: The card works, from: card-company, to: card-events, send: card-answer, data: {accepted: true}, moves: {payment: PAID}, now: {Money: $24 taken}}
+  - {id: paid, say: The order is paid, from: card-events, to: order-book, send: payment-result, data: {status: PAID}, moves: {order: PAID}, now: {Order: Paid}}
+  - {id: cook, say: The kitchen gets a ticket, from: order-book, to: tickets, send: cook-order, data: {order_id: 81}, moves: {ticket: WAITING}, now: {Food: Waiting to be cooked}}
+  - {id: start, say: The cook starts, from: kitchen-screen, to: tickets, send: cooking-step, data: {done: false}, moves: {ticket: COOKING}, now: {Food: Cooking}}
+  - {id: ready, say: "The food is ready, so a courier is needed", from: tickets, to: find-courier, send: food-ready, data: {order_id: 81}, moves: {ticket: READY}, now: {Food: Ready}}
+  - {id: offer, say: The nearest courier gets an offer, from: find-courier, to: texts, send: trip-offer, data: {minutes_away: 4}, moves: {trip: OFFERED}}
+  - {id: yes, say: They say yes, from: courier-screen, to: trips, send: trip-answer, data: {"yes": true}, moves: {trip: ACCEPTED}}
+  - {id: door, say: The courier picks up the food, from: courier-screen, to: trips, send: trip-step, data: {step: picked up}, moves: {trip: PICKED_UP}, now: {Food: On the way}}
+  - {id: done, say: "They hand it over, and the order is finished", from: trips, to: order-book, send: trip-progress, data: {status: DONE}, moves: {trip: DONE}, now: {Order: Delivered, Food: Eaten}}
+ends: {say: "$24 owed, $24 taken, dinner eaten", good: true}

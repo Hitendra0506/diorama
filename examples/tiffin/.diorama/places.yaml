@@ -1,0 +1,18 @@
+app-cloud:
+  name: App cloud
+  kind: cloud
+  does: Runs everything we wrote
+  parts:
+    web: {name: Web and phone apps, kind: screen, does: Sends the screens to phones and browsers}
+    api: {name: API, kind: service, does: Answers the screens}
+    background: {name: Workers, kind: container, does: Work nobody waits for, parts: {
+      jobs: {name: Job queue, kind: queue, carries: [queue], watch: "When it stops, paid orders do not reach the kitchen"},
+      worker: {name: Worker, kind: service, does: Does the jobs},
+      ticker: {name: Every minute, kind: clock, starts: [silent-offers]}}}
+data-cloud:
+  name: Data cloud
+  kind: cloud
+  does: Keeps what must not be lost
+  parts:
+    database: {name: Database, kind: store, carries: [store]}
+    photos: {name: Dish photos, kind: files}

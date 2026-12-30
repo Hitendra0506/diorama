@@ -1,0 +1,46 @@
+area: payments
+name: Payments
+means: The only place that moves money.
+icon: wallet
+lane: support
+things:
+  payment:
+    means: One attempt to take money for an order
+    icon: credit-card
+    shape: examples/tiffin/app/models.py#Payment
+    states:
+      field: status
+      start: STARTED
+      all: [STARTED, PAID, DECLINED, REFUNDED]
+      final: [DECLINED, REFUNDED]
+      moves:
+        - {to: STARTED, by: charge}
+        - {from: STARTED, to: PAID, by: card-events}
+        - {from: STARTED, to: DECLINED, by: card-events}
+        - {from: PAID, to: REFUNDED, by: refunds}
+parts:
+  charge:
+    does: Asks the card company for the money
+    icon: credit-card
+    runs_on: api
+    code: "examples/tiffin/app/payments.py#charge"
+    seam: Takes any card reader. Tests give it a fake one that says yes or no
+    sends: {card-charge: card-company}
+  card-events: {name: Card answers, does: Hears whether the card worked, icon: webhook, runs_on: api, code: "examples/tiffin/app/payments.py#on_card_answer", sends: {payment-result: order-book}}
+  refunds: {does: Gives the money back, icon: undo-2, runs_on: api, code: "examples/tiffin/app/payments.py#refund", sends: {card-refund: card-company}}
+messages:
+  card-charge: {about: payment, kind: money, show: amount_cents, shape: examples/tiffin/app/models.py#Payment}
+  card-refund: {about: payment, kind: money, shape: examples/tiffin/app/models.py#Payment}
+  card-answer: {name: Yes or no, about: payment, kind: signal, shape: examples/tiffin/app/models.py#Payment}
+  payment-result: {about: payment, kind: job, shape: examples/tiffin/app/models.py#Payment}
+rules:
+  never-overcharge:
+    must: Never charge more than the order costs after its voucher
+    why: People forgive late food sooner than a wrong amount
+    about: payment
+    check: {message: card-charge, total: amount_cents, at_most: owed_cents}
+    broken: Charges {total} when only {limit} is owed
+  one-door:
+    must: Only Payments talks to the card company
+    about: payment
+    check: {message: card-charge, only_from: [charge]}

@@ -1,0 +1,10 @@
+name: The card is declined
+icon: credit-card
+order: 2
+what_if: {of: dinner, same_until: card}
+steps:
+  - {say: The card is refused, from: card-company, to: card-events, send: card-answer, data: {accepted: false}, moves: {payment: DECLINED}}
+  - {say: The order is called off, from: card-events, to: order-book, send: payment-result, data: {status: DECLINED}, moves: {order: CANCELLED}, now: {Order: Cancelled}}
+  - {say: The customer is told, from: order-book, to: tell, send: order-news, data: {what: declined}}
+  - {say: A text goes out, from: tell, to: texts, send: text, data: {text: Your card was declined}}
+ends: {say: "No money taken, nothing cooked", good: true}

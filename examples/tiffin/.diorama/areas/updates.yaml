@@ -1,0 +1,11 @@
+area: updates
+name: Updates
+means: Tells people what is happening to their food.
+icon: bell
+lane: support
+things:
+  notice: {means: One text we sent, icon: message-square-text, shape: examples/tiffin/app/models.py#Notice}
+parts:
+  tell: {name: Tell them, does: Picks the words and sends the text, icon: send, runs_on: worker, code: "examples/tiffin/app/updates.py#tell", sends: {text: texts}}
+messages:
+  text: {about: notice, kind: signal, shape: examples/tiffin/app/models.py#Notice}

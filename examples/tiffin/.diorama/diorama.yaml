@@ -1,0 +1,4 @@
+name: Tiffin
+version: 1
+code: ../../..
+lanes: [people, screens, work, support, outside]

@@ -1,0 +1,8 @@
+area: outside
+means: Companies we depend on.
+loose: true
+lane: outside
+parts:
+  card-company: {kind: outside, icon: credit-card, does: Moves the money, sends: {card-answer: card-events}}
+  maps: {name: Maps, kind: outside, icon: map-pinned, does: Knows how long a ride takes, sends: {ride-time: rank}}
+  texts: {name: Text messages, kind: outside, icon: smartphone, does: Delivers texts and alerts}

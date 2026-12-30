@@ -1,0 +1,10 @@
+area: screens
+name: Screens
+means: What people hold in their hand.
+icon: smartphone
+lane: screens
+parts:
+  order-screen: {kind: screen, does: Pick dishes and pay, runs_on: web, sends: {basket: checkout, search: find-food}}
+  follow-screen: {kind: screen, does: See where dinner is, runs_on: web}
+  kitchen-screen: {kind: screen, does: "What to cook, and in what order", runs_on: web, sends: {cooking-step: tickets, busy-switch: restaurants}}
+  courier-screen: {kind: screen, does: Take a trip and finish it, runs_on: web, sends: {trip-answer: trips, trip-step: trips}}
