@@ -1,0 +1,38 @@
+# Made by: diorama change pr-42 fe8090a9 1c1b202e
+# "say", "why" and each part's "now" are written by a person or an agent, and kept when this is made again.
+name: PR 42
+say: A voucher now comes off before the card is charged
+why: The voucher was saved on the order, but people were still charged the full price
+base: fe8090a9
+head: 1c1b202e
+files: 2
+add: 10
+del: 3
+tests:
+  files: 0
+  add: 0
+commits:
+  - sha: 1c1b202
+    say: Take the voucher off before charging the card
+parts:
+  use-voucher:
+    now: ['Refuses a voucher below zero, or above the price']
+    add: 3
+    del: 1
+    functions: {changed: [use_voucher]}
+  checkout:
+    now: ['Takes a voucher when the order is placed']
+    add: 2
+    del: 1
+    functions: {changed: [place_order]}
+  charge:
+    now: ['Charges what is left after the voucher, and never less than zero']
+    add: 1
+    del: 1
+    functions: {changed: [charge]}
+messages: []
+unmapped:
+  payments.py#left_to_pay:
+    add: 2
+    del: 0
+    functions: {new: [left_to_pay]}

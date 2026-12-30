@@ -9,6 +9,7 @@
   Below it are the goal, milestones, steps in order, helpers and the parts they touch. The stage (planning, building, testing,
   reviewing) is read from what the agent does. "Finished" is the agent's word, so what the tests said is always beside it.
 - A Things page: what each thing stores, which parts change it and when. A thing can be made of smaller things.
+- A Diagrams page: one map drawn 15 ways, from system context to the life of one thing, each named by the question it answers.
 - Hooks for Claude Code. They tell an agent what a part promises the first time it opens it, show where it is, and ask for
   upkeep when the map falls behind. They read the Read and Edit tools, and shell commands such as `sed -n 10,90p file`.
 - One review screen for agents and pull requests: what is different now, by part, with the code folded under it.

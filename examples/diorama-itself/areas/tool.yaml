@@ -28,7 +28,7 @@ parts:
   progress: {does: "Works out what the agent is doing on each step, from its edits and test runs", icon: list-checks, code: lib/work.js, sends: {progress-of-work: [board, hook]}}
   freshness: {does: Tells which claims still match the code they were checked against, icon: history, code: lib/fresh.cjs, sends: {findings: [commands, server]}}
   review: {does: "Says what a change did, part by part", icon: git-pull-request, code: lib/review.cjs, sends: {findings: [commands, server]}}
-  board: {kind: screen, icon: kanban, does: "Shows the work, and the things the system keeps", code: lib/ui/board.js}
+  board: {kind: screen, icon: kanban, does: "Shows the work, the things the system keeps, and the library of diagrams", code: [lib/ui/board.js, lib/ui/diagrams.js]}
   server: {does: Serves the canvas to this machine only, icon: server, code: lib/server.cjs, sends: {page: [canvas, board]}}
   canvas: {kind: screen, icon: map, does: Where you see it all, code: [lib/ui/app.js, lib/ui/layout.js, lib/ui/engine.js, lib/ui/space.js, lib/ui/chat.js, lib/ui/style.css, lib/ui/index.html], sends: {a-note: server}}
 messages:
