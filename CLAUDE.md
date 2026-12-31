@@ -12,8 +12,15 @@ Plain words, short, answer first. One recommendation, not a menu. Say "not verif
 
 ## What we are building now
 
-`docs/superpowers/specs/` holds the current design. Nothing in it is built until I approve it.
-3D, chat and the visuals are frozen: fix bugs there, add nothing.
+Diorama is installed once and used on any project. In order of what depends on what:
+
+1. Workspaces of several repos, setup, skills for users, and reviews of many pull requests
+2. No text cut off, nothing overlapping
+3. Each picture offers the diagram types that suit it, best one first
+4. A richer Thing page, choices with trade-offs, and copies per tenant or environment
+5. Richer 3D, and a live state table during a story
+
+Designs and plans are in `docs/superpowers/`. Older ones there are history, not rules.
 
 ## Rules that must hold
 
@@ -22,7 +29,7 @@ Plain words, short, answer first. One recommendation, not a menu. Say "not verif
 - **The core knows nothing about the web, or any one language.** Language knowledge lives in `lib/readers/`.
 - **Hooks never get in an agent's way.** Errors end quietly, with exit 0.
 - **The server answers this machine only**, and `lib/ask.cjs` can only read.
-- **Fast:** `show` and the hook stay under 0.15s, `check` under 2s on the sample app.
+- **Fast:** `show` and the hook stay under 0.15s, `check` under 2s on a map of 200 parts.
 - No runtime dependencies and no build step. Libraries are vendored in `lib/`.
 
 ## The ontology
@@ -52,11 +59,12 @@ of types, fields and relations, and a test keeps the table in the docs equal to 
 - Build first. Run the browser tests once, when a piece of work is finished, not after each edit.
 - Interface changes need the browser tests too: the `ui-check` skill.
 - Changes to code reading or review need a real app: the `try-on-app` skill. Never test against a checkout without
-  saying which commit it is at. The sample app's local folder is often behind GitHub.
+  saying which commit it is at.
 
 ## Care
 
-- `examples/sample-app` and any `dist/index.html` contain private details of a real app, including source code.
-  This repo stays private while they are in it. Never publish or send them.
-- Never change the sample app from here. Work on a fresh clone of it in the scratchpad.
+- **This repo is public.** Never commit a real app's map, code, paths, recordings or customer details, nor a personal folder
+  name. Examples are made up: `examples/tiffin` is the main one.
+- `dist/index.html` holds the source code behind each review. Never commit it.
+- Never change a person's own app from here. Work on a fresh clone of it in the scratchpad.
 - The code style is dense on purpose. Match it, and do not reformat lines you are not changing.

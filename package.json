@@ -7,6 +7,6 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test test/unit/*.test.cjs",
-    "serve:example": "cd examples/sample-app && node ../../bin/diorama.cjs serve"
+    "serve:example": "cd examples/tiffin && node ../../bin/diorama.cjs serve"
   }
 }
